@@ -6,11 +6,10 @@ import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-
   app.use(helmet());
 
-  // TODO: TP Soal 3 - baca origin CORS dari environment variable
-  app.enableCors({ origin: 'http://localhost:5173' });
+  const corsOrigin = process.env.CORS_ORIGIN?.split(',').map((o) => o.trim());
+  app.enableCors({ origin: corsOrigin ?? 'http://localhost:5173' });
 
   app.useGlobalPipes(
     new ValidationPipe({
@@ -21,7 +20,7 @@ async function bootstrap() {
   );
   app.useGlobalFilters(new HttpExceptionFilter());
 
-  // TODO: TP Soal 3 - baca port dari environment variable
-  await app.listen(3001);
+  const port = process.env.PORT ?? 3001;
+  await app.listen(port);
 }
 bootstrap();
